@@ -1,0 +1,48 @@
+name: krikbuzz-live
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: krikbuzz-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-krikbuzz}
+      POSTGRES_USER: ${POSTGRES_USER:-krikbuzz_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in local .env}
+    ports:
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - krikbuzz_pg_data:/var/lib/postgresql/data
+    networks:
+      - krikbuzz_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-krikbuzz_user} -d ${POSTGRES_DB:-krikbuzz}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: krikbuzz-redis
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    networks:
+      - krikbuzz_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  krikbuzz_pg_data:
+    name: krikbuzz_pg_data
+
+networks:
+  krikbuzz_net:
+    name: krikbuzz_net
+    driver: bridge
