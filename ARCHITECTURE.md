@@ -484,4 +484,4 @@ Controlled by `app.realtime.broker` (`local` default, or `redis`):
 - **Cursor-based chat history:** `GET /api/matches/{id}/chat?limit=50` has no cursor, so a burst of >50 messages during a single disconnect can leave a gap older than the returned window.
 - **Per-session WS serialization:** `MatchWebSocketHandler` serializes `WsEvent` inside each session's send callback; fine for 50 clients, should serialize once per broadcast at larger scale.
 - **Frontend automated tests:** Add Vitest + React Testing Library for component and hook tests (`useMatchWebSocket`, `useVoiceInput`, `InningsSummaryCard`).
-- **Deployment artifacts:** Container `Dockerfile`, final `README.md` submission sections, and cloud hosting setup remain pending for later submission days.
+- **Deployment artifacts:** `backend/Dockerfile` and `backend/.dockerignore` are completed, committed, and smoke-tested (`SPRING_PROFILES_ACTIVE=prod`); `README.md` has been updated locally (not yet committed); cloud hosting setup and frontend SPA fallback configuration remain pending.
